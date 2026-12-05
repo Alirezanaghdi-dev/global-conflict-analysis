@@ -14,7 +14,7 @@ catboost_info/
 models/*.pkl
 
 # Dataset (often too large or private for version control)
-conflict_data.csv
+
 
 # OS / editor files
 .DS_Store
