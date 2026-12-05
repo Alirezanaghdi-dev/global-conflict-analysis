@@ -36,23 +36,33 @@ testing, dimensionality reduction, and a tuned GradientBoostingRegressor model.
    - Feature engineering (one-hot encoding, train/test split, scaling)
    - Comparison of 8 regression models (Linear Regression, Random Forest,
      Gradient Boosting, XGBoost, SVR, KNN, CatBoost, LightGBM)
-   - Hyperparameter tuning of CatBoost via `RandomizedSearchCV`
+   - Hyperparameter tuning of GradientBoostingRegressor via `RandomizedSearchCV`
    - Feature importance plot
 9. **Deployment**
-   - The best-performing tuned model is saved to `models/best_model.pkl` via
+   - The best-performing tuned model is saved to `artifact/models/best_model.pkl` via
      `joblib`, ready to be loaded and reused for inference in another script
      or service.
 
 ## Project structure
 
-```
+```text
 .
-├──src
- ├── conflict_analysis.py   # Main analysis & ML pipeline
-├── requirements.txt       # Python dependencies
+├── data/
+│   └── conflict_data.csv
+├── src/
+│   ├── config.py                  # Paths and shared column constants
+│   ├── data_loader.py             # Data loading, inspection, and cleaning
+│   ├── eda.py                     # Exploratory Data Analysis (Levels 1–3)
+│   ├── clustering_and_stats.py    # KMeans clustering, stats, outliers, and PCA
+│   ├── risk_analysis.py           # Temporal and spatial risk analysis
+│   ├── modeling.py                # Feature engineering, model comparison, tuning & deployment
+│   └── main.py                    # Main entry point for the pipeline
+├── artifact/
+│   ├── plots/                     # Generated EDA, clustering, and evaluation plots
+│   └── models/
+│       └── best_model.pkl         # Saved ("deployed") trained model (generated at runtime)
+├── requirements.txt               # Python dependencies
 ├── .gitignore
-├──model
- ├── models/                # Saved ("deployed") trained model (generated at runtime)
 └── README.md
 ```
 
@@ -66,25 +76,26 @@ pip install -r requirements.txt
 
 ## Usage
 
-1. Place your dataset as `conflict_data.csv` in the project root. Expected
+1. Place your dataset as `data/conflict_data.csv`. Expected
    raw columns: `Entity`, `Year`, `One-sided violence`, `Non-state`,
    `Intrastate`, `Extrasystemic`, `Interstate`.
-2. Run the full pipeline:
+2. Run the full modular pipeline:
 
 ```bash
-python conflict_analysis.py
+cd src
+python main.py
 ```
 
-This will print EDA summaries to the console, display all charts, train and
-compare regression models, tune the best one (GradientBoostingRegressor), and save it to
-`models/best_model.pkl`.
+This will print EDA summaries to the console, display and save all charts to
+`artifact/plots/`, train and compare regression models, tune the best one
+(`GradientBoostingRegressor`), and save it to `artifact/models/best_model.pkl`.
 
 ## Loading the deployed model later
 
 ```python
 import joblib
 
-model = joblib.load("models/best_model.pkl")
+model = joblib.load("artifact/models/best_model.pkl")
 predictions = model.predict(X_new_scaled)
 ```
 
@@ -93,6 +104,5 @@ predictions = model.predict(X_new_scaled)
 - Random seeds are fixed (`random_state=42`) throughout for reproducibility.
 - The Z-score outlier threshold (`4`) is intentionally relaxed to avoid
   removing too much real conflict data.
-
 
 [https://github.com/Alirezanaghdi-dev/global-conflict-analysis](https://github.com/Alirezanaghdi-dev/global-conflict-analysis)
